@@ -131,7 +131,18 @@ logger.info(f"Open Wearables MCP server initialized. API URL: {settings.open_wea
 
 def main() -> None:
     """Entry point for the MCP server."""
-    mcp.run()
+    import os
+
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    if transport == "stdio":
+        mcp.run()
+    else:
+        # Streamable HTTP, e.g. behind a reverse proxy (endpoint: /mcp)
+        mcp.run(
+            transport=transport,
+            host=os.environ.get("MCP_HOST", "0.0.0.0"),
+            port=int(os.environ.get("MCP_PORT", "8000")),
+        )
 
 
 if __name__ == "__main__":
