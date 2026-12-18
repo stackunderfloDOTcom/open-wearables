@@ -5,6 +5,7 @@ from datetime import date
 
 from fastmcp import FastMCP
 
+from app.auth import AllowlistMiddleware, build_auth
 from app.config import settings
 from app.prompts import prompts_router
 from app.tools.activity import activity_router
@@ -23,8 +24,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Create FastMCP server instance
+_auth = build_auth()
 mcp = FastMCP(
     "open-wearables",
+    auth=_auth,
     instructions=f"""
     Today's date is {date.today().isoformat()}.
 
@@ -114,6 +117,9 @@ mcp = FastMCP(
     All data is returned in a normalized format regardless of the original wearable provider.
     """,
 )
+
+if _auth is not None:
+    mcp.add_middleware(AllowlistMiddleware())
 
 # Mount tool routers
 mcp.mount(users_router)
